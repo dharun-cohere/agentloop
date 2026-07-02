@@ -1,0 +1,70 @@
+{
+  "name": "agentloop",
+  "version": "0.1.0",
+  "description": "Adaptive multi-agent orchestration for AI agents: route work to typed specialist agents, learn from outcomes, mine patterns, and run propose-dispatch-verify-retry agent loops. Zero-dependency TypeScript library + CLI with a Claude Code hook generator.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dharun Prasanth <dharun@grapeworks.ai>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dharundp6/agentloop.git"
+  },
+  "homepage": "https://github.com/Dharundp6/agentloop#readme",
+  "bugs": {
+    "url": "https://github.com/Dharundp6/agentloop/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "ai-agent",
+    "agent-loop",
+    "agent-loops",
+    "agentic",
+    "agentic-ai",
+    "multi-agent",
+    "multi-agent-systems",
+    "orchestration",
+    "agent-orchestration",
+    "agents",
+    "autonomous-agents",
+    "agent-framework",
+    "agent-routing",
+    "claude-code",
+    "routing",
+    "dispatcher",
+    "adaptive",
+    "loop-engineering",
+    "llm",
+    "llmops",
+    "ai"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "agentloop": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/**/*.test.js\"",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0"
+  }
+}
