@@ -1,6 +1,9 @@
 {
-  "name": "agentloops",
+  "name": "@dharun7/agentloops",
   "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Adaptive multi-agent orchestration for AI agents: route work to typed specialist agents, learn from outcomes, mine patterns, and run propose-dispatch-verify-retry agent loops. Zero-dependency TypeScript library + CLI with a Claude Code hook generator.",
   "type": "module",
   "license": "MIT",
