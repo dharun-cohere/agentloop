@@ -2,6 +2,7 @@
 
 **Route work to typed AI agents, learn from every outcome, and run self-correcting agent loops.**
 
+[![npm version](https://img.shields.io/npm/v/@dharun7/agentloops.svg?color=cb3837&logo=npm)](https://www.npmjs.com/package/@dharun7/agentloops)
 [![CI](https://github.com/Dharundp6/agentloop/actions/workflows/ci.yml/badge.svg)](https://github.com/Dharundp6/agentloop/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-brightgreen.svg)](https://nodejs.org)
@@ -94,35 +95,6 @@ agentloops patterns --apply      # fold discovered signals into the registry
 
 # 5. Emit a Claude Code hook from your registry
 agentloops gen-hook --out .claude/hooks
-```
-
-## Library
-
-```ts
-import {
-  makeRegistry, route, buildDirective, adapt, minePatterns, runLoop,
-} from "@dharun7/agentloops";
-
-const registry = makeRegistry([
-  {
-    name: "builder",
-    description: "writes and changes code",
-    remit: "features, refactors, fixes",
-    tools: ["Read", "Edit", "Write", "Bash"],
-    model: "sonnet",
-    signals: [{ id: "build", keywords: ["build", "implement", "fix"], weight: 2 }],
-  },
-  // ...more specialists
-], { defaultAgent: "builder" });
-
-const decision = route("implement the webhook handler", registry, { ts: Date.now() });
-// -> { mode: "route", chosen: "builder", scores: [...] }
-
-// Drive a bounded verify/retry loop around any dispatch:
-const outcome = await runLoop(task, {
-  dispatch: (ctx) => callSpecialist(decision.chosen, ctx),
-  verify:   (result) => checkAcceptance(result),
-}, { maxAttempts: 3 });
 ```
 
 ## How learning works
