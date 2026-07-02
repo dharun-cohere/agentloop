@@ -55,30 +55,40 @@ is *structurally* limited to its job.
 ## Install
 
 ```bash
-npm install
-npm run build
+# Use as a dependency / CLI (published as `agentloops`)
+npm install agentloops
+# or run the CLI without installing:
+npx agentloops init
+
+# Or build from source:
+git clone https://github.com/Dharundp6/agentloop && cd agentloop
+npm install && npm run build
 ```
+
+> The npm package is **`agentloops`** (the singular name was taken); the CLI
+> command is `agentloops` (with `agentloop` as an alias). The repo is
+> [`Dharundp6/agentloop`](https://github.com/Dharundp6/agentloop).
 
 ## Quick start (CLI)
 
 ```bash
 # 1. Scaffold a starter registry (builder / reviewer / researcher / ops)
-npx agentloop init
+npx agentloops init
 
 # 2. See how prompts route
-npx agentloop route "implement JWT refresh in the auth service"   # -> builder
-npx agentloop route "audit the payments module for security bugs" # -> reviewer
-npx agentloop route "what does src/router.ts do?"                 # -> skip (inline)
+npx agentloops route "implement JWT refresh in the auth service"   # -> builder
+npx agentloops route "audit the payments module for security bugs" # -> reviewer
+npx agentloops route "what does src/router.ts do?"                 # -> skip (inline)
 
 # 3. Print the directive you'd re-inject each turn
-npx agentloop directive
+npx agentloops directive
 
 # 4. As outcomes accumulate, learn and mine patterns
-npx agentloop learn                 # adapt weights from logged outcomes
-npx agentloop patterns --apply      # fold discovered signals into the registry
+npx agentloops learn                 # adapt weights from logged outcomes
+npx agentloops patterns --apply      # fold discovered signals into the registry
 
 # 5. Emit a Claude Code hook from your registry
-npx agentloop gen-hook --out .claude/hooks
+npx agentloops gen-hook --out .claude/hooks
 ```
 
 ## Library
@@ -86,7 +96,7 @@ npx agentloop gen-hook --out .claude/hooks
 ```ts
 import {
   makeRegistry, route, buildDirective, adapt, minePatterns, runLoop,
-} from "agentloop";
+} from "agentloops";
 
 const registry = makeRegistry([
   {

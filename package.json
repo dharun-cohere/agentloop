@@ -1,5 +1,5 @@
 {
-  "name": "agentloop",
+  "name": "agentloops",
   "version": "0.1.0",
   "description": "Adaptive multi-agent orchestration for AI agents: route work to typed specialist agents, learn from outcomes, mine patterns, and run propose-dispatch-verify-retry agent loops. Zero-dependency TypeScript library + CLI with a Claude Code hook generator.",
   "type": "module",
@@ -41,6 +41,7 @@
     "node": ">=18"
   },
   "bin": {
+    "agentloops": "dist/cli.js",
     "agentloop": "dist/cli.js"
   },
   "main": "dist/index.js",
