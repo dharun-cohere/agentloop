@@ -10,6 +10,7 @@
  *   agentloop directive            print the re-injected routing directive
  *   agentloop learn                adapt signal weights from logged outcomes
  *   agentloop patterns [--apply]   mine new routing signals from the log
+ *   agentloop evolve               capture patterns from usage, then reweight
  *   agentloop gen-hook [--out d]   emit a Claude Code dispatch-router.cjs
  *   agentloop validate             validate the registry
  *   agentloop stats                summarize the decision log
@@ -28,6 +29,7 @@ import {
 import { route } from "./router.js";
 import { adapt } from "./learning/adapt.js";
 import { applyProposals, minePatterns } from "./learning/patterns.js";
+import { evolve } from "./learning/evolve.js";
 import {
   appendDecision,
   labeledDecisions,
@@ -207,6 +209,44 @@ function cmdPatterns(args: string[]): void {
   }
 }
 
+function cmdEvolve(args: string[]): void {
+  const reg = loadRegistry(args);
+  const paths = storePaths(flag(args, "--state") ?? ".agentloop");
+  const labeled = labeledDecisions(paths);
+  if (labeled.length === 0) {
+    console.log("No labeled decisions yet (need outcomes). Nothing to evolve.");
+    return;
+  }
+  const mineOpts = {
+    ...(flag(args, "--min-lift") ? { minLift: Number(flag(args, "--min-lift")) } : {}),
+    ...(flag(args, "--min-support") ? { minSupport: Number(flag(args, "--min-support")) } : {}),
+  };
+  const { registry: next, captured, changes } = evolve(reg, labeled, {
+    ...(has(args, "--no-mine") ? { mine: false as const } : { mine: mineOpts }),
+    ...(has(args, "--no-adapt") ? { adapt: false as const } : {}),
+    ...(flag(args, "--epochs") ? { adaptEpochs: Number(flag(args, "--epochs")) } : {}),
+  });
+
+  console.log(
+    `Evolved from ${labeled.length} labeled decision(s): ` +
+      `captured ${captured.length} signal(s), adapted ${changes.length} weight(s).`,
+  );
+  for (const p of captured)
+    console.log(`  + ${p.agent} "${p.keyword}"  lift=${p.lift}  support=${p.support}`);
+  for (const c of changes) console.log("  ~ " + c);
+
+  if (captured.length === 0 && changes.length === 0) {
+    console.log("Nothing changed — routing already agrees with outcomes.");
+    return;
+  }
+  if (has(args, "--dry-run")) {
+    console.log("(dry run — registry not written)");
+    return;
+  }
+  const path = saveRegistry(args, next);
+  console.log(`Registry v${reg.version} -> v${next.version} written to ${path}.`);
+}
+
 function cmdGenHook(args: string[]): void {
   const reg = loadRegistry(args);
   const outDir = flag(args, "--out") ?? ".claude/hooks";
@@ -259,6 +299,7 @@ Usage:
   agentloop directive [--no-loop]       Print the re-injected routing directive
   agentloop learn [--dry-run] [--rate]  Adapt signal weights from logged outcomes
   agentloop patterns [--apply]          Mine new routing signals from the log
+  agentloop evolve [--dry-run]          Capture patterns from usage, then reweight (cold-start friendly)
   agentloop gen-hook [--out <dir>]      Emit a Claude Code dispatch-router.cjs
   agentloop validate                    Validate the registry
   agentloop stats                       Summarize the decision log
@@ -273,6 +314,7 @@ function main(): void {
     case "directive": return cmdDirective(args);
     case "learn": return cmdLearn(args);
     case "patterns": return cmdPatterns(args);
+    case "evolve": return cmdEvolve(args);
     case "gen-hook": return cmdGenHook(args);
     case "validate": return cmdValidate(args);
     case "stats": return cmdStats(args);

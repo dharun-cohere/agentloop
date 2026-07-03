@@ -111,6 +111,36 @@ agentloops gen-hook --out .claude/hooks
 Everything is transparent JSON and pure functions — no opaque model, no training
 job, fully auditable.
 
+### Cold starts: reach for `evolve()`
+
+`adapt()` can only reweight signals that already **fire** on a prompt. On a cold
+or sparse registry, a misrouted prompt often matches *none* of the correct
+agent's signals — so there's nothing to reinforce and adaptation flatlines no
+matter how many epochs you run. ([Independently reproduced][repro]: on a sparse
+4-domain benchmark, `adapt()` alone moved p50 routing accuracy 0 points; pattern
+mining took it from ~37% to ~94%.)
+
+The fix is to **capture coverage first, then reweight** — which is exactly what
+`evolve()` does in one call:
+
+```ts
+import { evolve } from "@dharun7/agentloops";
+
+// Call it as usage accumulates (every N logged outcomes, or on a schedule).
+const { registry, captured, changes } = evolve(registry, labeledDecisions, {
+  mine: { minSupport: 2, minLift: 1.5 }, // discover new signals from usage…
+  adaptEpochs: 10,                       // …then sharpen weights on top of them
+});
+```
+
+`evolve()` runs `minePatterns()` → `applyProposals()` → `adapt()` as a single
+online step, so routing improves from real usage without hand-editing signals.
+Pass `mine: false` to get plain multi-epoch adaptation, or `adapt: false` to
+capture patterns without reweighting. Same pure-function contract — a new
+registry, no clock, no I/O.
+
+[repro]: https://krabarena.com/claims/pattern-mining-lifted-agentloop-routing-from-39-4-to-91-9-p50-on-synthetic-tasks
+
 ## Relationship to Claude Code
 
 `agentloop gen-hook` emits a self-contained `dispatch-router.cjs`

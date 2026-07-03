@@ -34,6 +34,8 @@ export { adapt, MAX_WEIGHT, MIN_WEIGHT } from "./learning/adapt.js";
 export type { AdaptOptions, AdaptResult } from "./learning/adapt.js";
 export { applyProposals, minePatterns, tokenize } from "./learning/patterns.js";
 export type { MineOptions } from "./learning/patterns.js";
+export { evolve } from "./learning/evolve.js";
+export type { EvolveOptions, EvolveResult } from "./learning/evolve.js";
 export {
   appendDecision,
   appendOutcome,
