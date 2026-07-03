@@ -1,0 +1,33 @@
+[
+  { "prompt": "implement pagination for the users API", "expect": "builder" },
+  { "prompt": "fix the null pointer crash on logout", "expect": "builder" },
+  { "prompt": "refactor the payment module into smaller functions", "expect": "builder" },
+  { "prompt": "review this pull request for bugs", "expect": "reviewer" },
+  { "prompt": "audit the codebase for security issues", "expect": "reviewer" },
+  { "prompt": "investigate the memory leak in the worker", "expect": "researcher" },
+  { "prompt": "compare Postgres vs MySQL for our workload", "expect": "researcher" },
+  { "prompt": "set up the CI pipeline for the repo", "expect": "ops" },
+  { "prompt": "rotate the production secret keys", "expect": "ops" },
+
+  { "prompt": "review and fix the login bug", "expect": "reviewer" },
+  { "prompt": "audit the deployment pipeline for leaked credentials", "expect": "ops" },
+  { "prompt": "research and implement a caching layer first", "expect": "researcher" },
+
+  { "prompt": "assess the feasibility of migrating to gRPC", "expect": "researcher" },
+  { "prompt": "assess whether adopting Rust is worth it", "expect": "researcher" },
+  { "prompt": "assess the offline sync approach", "expect": "researcher" },
+
+  { "prompt": "roll back the kubernetes release", "expect": "ops" },
+  { "prompt": "scale the kubernetes cluster nodes", "expect": "ops" },
+  { "prompt": "troubleshoot the kubernetes ingress", "expect": "ops" },
+
+  { "prompt": "scan the app for OWASP vulnerabilities", "expect": "reviewer" },
+  { "prompt": "check dependencies for known vulnerabilities", "expect": "reviewer" },
+  { "prompt": "find injection vulnerabilities in the auth flow", "expect": "reviewer" },
+
+  { "prompt": "what is the current app version?", "expect": "skip" },
+  { "prompt": "list the files in the src directory", "expect": "skip" },
+  { "prompt": "show me the README", "expect": "skip" },
+  { "prompt": "how many tests do we have?", "expect": "skip" },
+  { "prompt": "explain what the router module does", "expect": "skip" }
+]

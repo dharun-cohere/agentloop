@@ -1,0 +1,34 @@
+[
+  { "prompt": "build an ETL pipeline to ingest the new vendor feed", "expect": "data-engineer" },
+  { "prompt": "fix the ingest pipeline that's dropping records", "expect": "data-engineer" },
+  { "prompt": "set up the ETL job for the new data source", "expect": "data-engineer" },
+  { "prompt": "write a query to pull last month's churn metrics", "expect": "analyst" },
+  { "prompt": "generate a report on weekly active users", "expect": "analyst" },
+  { "prompt": "run a query against the metrics warehouse", "expect": "analyst" },
+  { "prompt": "train a new model to predict customer lifetime value", "expect": "ml-engineer" },
+  { "prompt": "engineer new features for the churn model", "expect": "ml-engineer" },
+  { "prompt": "add a new chart to the executive dashboard", "expect": "bi-dashboard" },
+  { "prompt": "build a dashboard visualization for revenue trends", "expect": "bi-dashboard" },
+
+  { "prompt": "build a pipeline to retrain the fraud model nightly", "expect": "ml-engineer" },
+  { "prompt": "ingest data into the new sales dashboard", "expect": "bi-dashboard" },
+  { "prompt": "query the training data to check for label leakage in the model", "expect": "ml-engineer" },
+
+  { "prompt": "the airflow DAG for the nightly job keeps timing out", "expect": "data-engineer" },
+  { "prompt": "debug why the airflow scheduler restarted twice last night", "expect": "data-engineer" },
+  { "prompt": "airflow retries are exhausting before the job completes", "expect": "data-engineer" },
+
+  { "prompt": "break down retention by signup cohort for Q2", "expect": "analyst" },
+  { "prompt": "the cohort comparison looks off for new vs returning users", "expect": "analyst" },
+  { "prompt": "prepare a cohort breakdown for the board deck", "expect": "analyst" },
+
+  { "prompt": "the embedding space collapsed after the last deploy", "expect": "ml-engineer" },
+  { "prompt": "swap the embedding dimension from 128 to 256", "expect": "ml-engineer" },
+  { "prompt": "embedding drift is causing recommendation quality to drop", "expect": "ml-engineer" },
+
+  { "prompt": "what is our current data warehouse schema?", "expect": "skip" },
+  { "prompt": "list the tables in the analytics database", "expect": "skip" },
+  { "prompt": "show me last week's uptime numbers", "expect": "skip" },
+  { "prompt": "how many rows are in the events table?", "expect": "skip" },
+  { "prompt": "explain what the customer_id column represents", "expect": "skip" }
+]

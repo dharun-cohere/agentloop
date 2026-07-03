@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "defaultAgent": "writer",
+  "triviality": {
+    "strong": "\\b(build|implement|creat\\w*|fix|fixes|fixing|refactor\\w*|deploy\\w*|migrat\\w*|delet\\w*|remov\\w*|configur\\w*|install\\w*|scaffold\\w*|integrat\\w*|reconcil\\w*|backfill\\w*|ship|merge|rebase|audit\\w*|review\\w*|research\\w*|investigat\\w*|design\\w*|debug\\w*|commit\\w*|push)\\b",
+    "leadRead": "^(read|show|display|print|cat|open|view|look\\s+(at|up)|list|ls|what(?:'s| is| are| was)|explain|describe|summari[sz]\\w*|tell me|how many|count|when|where|who|which|is|are|does|do|why)\\b",
+    "calc": "^(calculate|comput\\w*|convert|how much|=\\s*[-\\d(]|[-\\d.]+\\s*[+\\-*/^%])",
+    "action": "\\b(add|updat\\w*|chang\\w*|edit|writ\\w*|run|execut\\w*|set[\\s-]?up|generat\\w*|wir(e|ing)|optimi[sz]\\w*|test\\w*|plan\\w*|analy[sz]\\w*|draft\\w*|dispatch\\w*|rout(e|ing))\\b",
+    "shortLimit": 280
+  },
+  "agents": [
+    {
+      "name": "writer",
+      "description": "drafts original content",
+      "remit": "blog posts, articles, newsletter copy, first drafts",
+      "tools": ["Read", "Write", "Grep", "Glob"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "write", "keywords": ["draft", "write", "blog post", "article"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "editor",
+      "description": "revises and polishes existing copy",
+      "remit": "proofreading, revisions, tone and clarity passes",
+      "tools": ["Read", "Edit", "Grep", "Glob"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "edit", "keywords": ["edit", "proofread", "revise"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "seo",
+      "description": "search optimization and discoverability",
+      "remit": "keyword research, rankings, meta tags, on-page SEO",
+      "tools": ["Read", "Edit", "Grep", "Glob", "WebSearch"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "seo", "keywords": ["seo", "keyword", "ranking", "meta"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "social-media",
+      "description": "social channel content and scheduling",
+      "remit": "social posts, captions, hashtags, publishing calendar",
+      "tools": ["Read", "Write", "Grep", "Glob"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "social", "keywords": ["social media", "caption", "hashtag", "schedule"], "weight": 2 }
+      ]
+    }
+  ]
+}

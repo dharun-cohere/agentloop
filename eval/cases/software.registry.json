@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "defaultAgent": "builder",
+  "triviality": {
+    "strong": "\\b(build|implement|creat\\w*|fix|fixes|fixing|refactor\\w*|deploy\\w*|migrat\\w*|delet\\w*|remov\\w*|configur\\w*|install\\w*|scaffold\\w*|integrat\\w*|reconcil\\w*|backfill\\w*|ship|merge|rebase|audit\\w*|review\\w*|research\\w*|investigat\\w*|design\\w*|debug\\w*|commit\\w*|push)\\b",
+    "leadRead": "^(read|show|display|print|cat|open|view|look\\s+(at|up)|list|ls|what(?:'s| is| are| was)|explain|describe|summari[sz]\\w*|tell me|how many|count|when|where|who|which|is|are|does|do|why)\\b",
+    "calc": "^(calculate|comput\\w*|convert|how much|=\\s*[-\\d(]|[-\\d.]+\\s*[+\\-*/^%])",
+    "action": "\\b(add|updat\\w*|chang\\w*|edit|writ\\w*|run|execut\\w*|set[\\s-]?up|generat\\w*|wir(e|ing)|optimi[sz]\\w*|test\\w*|plan\\w*|analy[sz]\\w*|draft\\w*|dispatch\\w*|rout(e|ing))\\b",
+    "shortLimit": 280
+  },
+  "agents": [
+    {
+      "name": "builder",
+      "description": "writes and changes code",
+      "remit": "features, refactors, bug fixes",
+      "tools": ["Read", "Edit", "Write", "Grep", "Glob", "Bash"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "build", "keywords": ["implement", "build", "feature", "refactor", "fix"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "reviewer",
+      "description": "read-only code review",
+      "remit": "correctness, security, quality review",
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "review", "keywords": ["review", "audit", "security"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "researcher",
+      "description": "read-only investigation and scoping",
+      "remit": "investigation, analysis, pre-build scoping",
+      "tools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "research", "keywords": ["investigate", "research", "compare", "evaluate"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "ops",
+      "description": "CI, config, secrets, deploy tooling",
+      "remit": "harness config, CI/CD, env/secrets, tooling",
+      "tools": ["Read", "Edit", "Write", "Grep", "Glob", "Bash"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "ops", "keywords": ["deploy", "ci", "pipeline", "secret", "env"], "weight": 2 }
+      ]
+    }
+  ]
+}

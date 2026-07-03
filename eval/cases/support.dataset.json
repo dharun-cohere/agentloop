@@ -1,0 +1,36 @@
+[
+  { "prompt": "I was charged twice for my subscription this month", "expect": "billing" },
+  { "prompt": "please send me a copy of my last invoice", "expect": "billing" },
+  { "prompt": "why did my subscription payment fail last night", "expect": "billing" },
+
+  { "prompt": "the app keeps crashing every time I open it", "expect": "technical-support" },
+  { "prompt": "I'm getting an error message when I try to upload a file", "expect": "technical-support" },
+
+  { "prompt": "I'm unable to login to my account since yesterday", "expect": "account-access" },
+  { "prompt": "my account is locked after too many failed attempts", "expect": "account-access" },
+
+  { "prompt": "I want to escalate this issue to a manager right now", "expect": "escalations" },
+  { "prompt": "I'm furious about how this ticket was handled", "expect": "escalations" },
+
+  { "prompt": "I can't access my invoice because I forgot my password", "expect": "account-access" },
+  { "prompt": "the app keeps crashing and I want to escalate this to a manager", "expect": "escalations" },
+  { "prompt": "this invoice error needs to be escalated to a manager immediately", "expect": "escalations" },
+
+  { "prompt": "Can I get a refund since I never used the service?", "expect": "billing" },
+  { "prompt": "How long does a refund typically take to process?", "expect": "billing" },
+  { "prompt": "I want a refund for something I didn't order.", "expect": "billing" },
+
+  { "prompt": "My screen keeps freezing whenever I open the app.", "expect": "technical-support" },
+  { "prompt": "The video freezing issue happens every few seconds.", "expect": "technical-support" },
+  { "prompt": "Everything is freezing constantly and I can't get anything done.", "expect": "technical-support" },
+
+  { "prompt": "The verification code never arrives when I try to sign in.", "expect": "account-access" },
+  { "prompt": "I keep failing the verification step and can't get in.", "expect": "account-access" },
+  { "prompt": "Why does the verification process take so long every time?", "expect": "account-access" },
+
+  { "prompt": "What is the status of ticket #4521?", "expect": "skip" },
+  { "prompt": "List all open tickets assigned to me", "expect": "skip" },
+  { "prompt": "How many tickets were resolved today?", "expect": "skip" },
+  { "prompt": "Show me the ticket queue for this morning", "expect": "skip" },
+  { "prompt": "Explain how the ticket priority levels work", "expect": "skip" }
+]

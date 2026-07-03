@@ -1,0 +1,37 @@
+[
+  { "prompt": "draft a blog post recapping this week's episode themes", "expect": "writer" },
+  { "prompt": "write the article for our creator spotlight series", "expect": "writer" },
+
+  { "prompt": "proofread the sponsor read script before recording", "expect": "editor" },
+  { "prompt": "edit the transcript for the interview episode", "expect": "editor" },
+  { "prompt": "revise the bio paragraph on the about page", "expect": "editor" },
+
+  { "prompt": "run keyword research for the podcast directory page", "expect": "seo" },
+  { "prompt": "check our search ranking for branded terms", "expect": "seo" },
+  { "prompt": "add meta titles to the show notes pages", "expect": "seo" },
+
+  { "prompt": "schedule this week's social media posts across platforms", "expect": "social-media" },
+  { "prompt": "confirm the social media calendar for next week's episodes", "expect": "social-media" },
+
+  { "prompt": "write a caption for the launch announcement post", "expect": "social-media" },
+  { "prompt": "edit the keyword targeting doc for the new landing page", "expect": "seo" },
+  { "prompt": "update the meta caption and hashtag set for the reel", "expect": "social-media" },
+
+  { "prompt": "check how many backlink partners linked to our last episode page", "expect": "seo" },
+  { "prompt": "find new backlink opportunities in the podcast blogosphere", "expect": "seo" },
+  { "prompt": "audit the backlink profile for the show's landing page", "expect": "seo" },
+
+  { "prompt": "flag any grammar issues in the show notes before it ships", "expect": "editor" },
+  { "prompt": "the script has a few grammar slips in the intro section", "expect": "editor" },
+  { "prompt": "double check grammar on the guest bio before it's published", "expect": "editor" },
+
+  { "prompt": "put together an outline for next month's newsletter theme", "expect": "writer" },
+  { "prompt": "sketch an outline covering the three-part interview series", "expect": "writer" },
+  { "prompt": "the outline for the recap piece needs another pass before we start", "expect": "writer" },
+
+  { "prompt": "what is our current posting cadence?", "expect": "skip" },
+  { "prompt": "list this month's episode titles", "expect": "skip" },
+  { "prompt": "show me the content calendar for July", "expect": "skip" },
+  { "prompt": "how many episodes did we publish last quarter?", "expect": "skip" },
+  { "prompt": "explain what a content brief is", "expect": "skip" }
+]

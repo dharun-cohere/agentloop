@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "defaultAgent": "technical-support",
+  "triviality": {
+    "strong": "\\b(build|implement|creat\\w*|fix|fixes|fixing|refactor\\w*|deploy\\w*|migrat\\w*|delet\\w*|remov\\w*|configur\\w*|install\\w*|scaffold\\w*|integrat\\w*|reconcil\\w*|backfill\\w*|ship|merge|rebase|audit\\w*|review\\w*|research\\w*|investigat\\w*|design\\w*|debug\\w*|commit\\w*|push)\\b",
+    "leadRead": "^(read|show|display|print|cat|open|view|look\\s+(at|up)|list|ls|what(?:'s| is| are| was)|explain|describe|summari[sz]\\w*|tell me|how many|count|when|where|who|which|is|are|does|do|why)\\b",
+    "calc": "^(calculate|comput\\w*|convert|how much|=\\s*[-\\d(]|[-\\d.]+\\s*[+\\-*/^%])",
+    "action": "\\b(add|updat\\w*|chang\\w*|edit|writ\\w*|run|execut\\w*|set[\\s-]?up|generat\\w*|wir(e|ing)|optimi[sz]\\w*|test\\w*|plan\\w*|analy[sz]\\w*|draft\\w*|dispatch\\w*|rout(e|ing))\\b",
+    "shortLimit": 280
+  },
+  "agents": [
+    {
+      "name": "billing",
+      "description": "billing and payments triage",
+      "remit": "charges, invoices, subscriptions, refunds",
+      "tools": ["Read", "Grep"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "billing", "keywords": ["charge", "invoice", "subscription", "payment"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "technical-support",
+      "description": "product bugs and technical issues",
+      "remit": "crashes, errors, broken features",
+      "tools": ["Read", "Grep"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "tech", "keywords": ["bug", "crash", "error", "broken"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "account-access",
+      "description": "login and account access issues",
+      "remit": "login, password, lockouts",
+      "tools": ["Read", "Grep"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "access", "keywords": ["login", "password", "locked"], "weight": 2 }
+      ]
+    },
+    {
+      "name": "escalations",
+      "description": "high-severity or upset-customer escalations",
+      "remit": "manager requests, complaints, legal threats",
+      "tools": ["Read", "Grep"],
+      "model": "sonnet",
+      "signals": [
+        { "id": "escalate", "keywords": ["escalate", "manager", "furious"], "weight": 2 }
+      ]
+    }
+  ]
+}
