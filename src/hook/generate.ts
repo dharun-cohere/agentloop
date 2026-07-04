@@ -26,6 +26,7 @@ export function generateHookScript(
   const calc = JSON.stringify(t.calc);
   const action = JSON.stringify(t.action);
   const shortLimit = JSON.stringify(t.shortLimit);
+  const fallback = JSON.stringify(t.fallback ?? "route");
   const directiveJson = JSON.stringify(directive);
 
   return `#!/usr/bin/env node
@@ -41,6 +42,7 @@ var LEAD_READ = new RegExp(${leadRead}, "i");
 var CALC     = new RegExp(${calc}, "i");
 var ACTION   = new RegExp(${action}, "i");
 var SHORT_LIMIT = ${shortLimit};
+var FALLBACK = ${fallback};
 var DIRECTIVE = ${directiveJson};
 
 function readStdin() {
@@ -53,7 +55,7 @@ function classify(prompt) {
   if (STRONG.test(t)) return "route";
   if ((LEAD_READ.test(t) || CALC.test(t)) && t.length < SHORT_LIMIT) return "skip";
   if (ACTION.test(t)) return "route";
-  return "route";
+  return FALLBACK;
 }
 
 function main() {

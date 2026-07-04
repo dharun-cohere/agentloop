@@ -63,6 +63,12 @@ export interface TrivialityConfig {
   action: string;
   /** Length under which a leading-read/calc prompt is handled inline. */
   shortLimit: number;
+  /**
+   * Mode when no rule matches. Default "route" (dispatch-biased, as in the
+   * original hook). Set "skip" for interactive sessions where over-dispatch
+   * on simple asks is worse than under-dispatch.
+   */
+  fallback?: ClassifyMode;
 }
 
 /** A complete orchestration policy. */

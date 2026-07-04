@@ -3,7 +3,32 @@
 All notable changes to **@dharun7/agentloops** are documented here. This project
 adheres to [Semantic Versioning](https://semver.org/).
 
-## [0.2.0] — Unreleased
+## [0.3.0] — Unreleased
+
+### Added
+- **`agentloop outcome` CLI subcommand — closes the learning loop.** Records how
+  a routed decision went: `agentloop outcome --last --success` or
+  `--corrected <agent>` (also accepts an explicit decision id and `--note`).
+  Without outcomes the log stays unlabeled and `learn` / `patterns` / `evolve`
+  have nothing to learn from; this makes the labeling step a one-liner.
+  `agentloop route` now prints the labeling hint after each decision.
+- **`triviality.fallback` config knob (`"route"` | `"skip"`).** The classifier's
+  unmatched default is dispatch-biased (`"route"`); interactive sessions can set
+  `"skip"` to answer unmatched prompts inline instead of over-dispatching.
+  Honored by `classifyMode()` and embedded in the generated hook.
+- **`agentloop validate` cross-checks the roster against `.claude/agents/`.**
+  Registry agent names are used as `subagent_type` at dispatch time; validate
+  now warns when an agent has no `<name>.md` definition (override the directory
+  with `--agents-dir`).
+- README: documented outcome logging (incl. a `Stop`-hook suggestion for
+  automatic labeling), skip-gate tuning, and how the generated hook stacks with
+  existing `UserPromptSubmit` hooks (order not guaranteed).
+
+### Credits
+- Review feedback from the first external package review (Grapeworks) drove all
+  four changes.
+
+## [0.2.0] — 2026-07-03
 
 ### Added
 - **`evolve()` — one-call online learning that works on cold starts.** Captures

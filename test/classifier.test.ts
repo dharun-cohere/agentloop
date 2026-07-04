@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyMode, compileSignal } from "../src/classifier.js";
+import { classifyMode, compileSignal, DEFAULT_TRIVIALITY } from "../src/classifier.js";
 
 test("empty and slash prompts skip", () => {
   assert.equal(classifyMode(""), "skip");
@@ -51,4 +51,16 @@ test("compileSignal honors anchored", () => {
   const re = compileSignal({ id: "s", keywords: ["review"], weight: 1, anchored: true });
   assert.ok(re.test("review this diff"));
   assert.ok(!re.test("please review this diff"));
+});
+
+test("triviality fallback flips the unmatched default to inline", () => {
+  const inlineBiased = { ...DEFAULT_TRIVIALITY, fallback: "skip" as const };
+  // No rule matches this prompt: default config routes, fallback=skip answers inline.
+  assert.equal(classifyMode("what does this function do?"), "route");
+  assert.equal(classifyMode("what does this function do?", inlineBiased), "skip");
+  // Strong verbs still route regardless of the fallback.
+  assert.equal(classifyMode("fix the login bug", inlineBiased), "route");
+  // Explicit fallback="route" matches the default behavior.
+  const routeBiased = { ...DEFAULT_TRIVIALITY, fallback: "route" as const };
+  assert.equal(classifyMode("what does this function do?", routeBiased), "route");
 });

@@ -89,19 +89,29 @@ agentloops route "what does src/router.ts do?"                 # -> skip (inline
 # 3. Print the directive you'd re-inject each turn
 agentloops directive
 
-# 4. As outcomes accumulate, learn and mine patterns
-agentloops learn                 # adapt weights from logged outcomes
-agentloops patterns --apply      # fold discovered signals into the registry
+# 4. Record how each routed task went — THIS is what feeds the learning.
+#    Nothing writes outcomes automatically; without them learn/patterns/evolve
+#    have nothing to learn from.
+agentloops outcome --last --success              # the routed agent handled it
+agentloops outcome --last --corrected reviewer   # it should have gone to reviewer
 
-# 5. Emit a Claude Code hook from your registry
+# 5. As outcomes accumulate, learn and mine patterns
+agentloops evolve                # capture new signals from usage, then reweight
+agentloops learn                 # (or) adapt weights only
+agentloops patterns --apply      # (or) fold discovered signals in, no reweight
+
+# 6. Emit a Claude Code hook from your registry
 agentloops gen-hook --out .claude/hooks
 ```
 
 ## How learning works
 
 1. `route()` produces a `RouteDecision`; append it to `.agentloop/decisions.jsonl`.
-2. Record how it went as an `Outcome` (success, or `correctedTo` the agent it
-   should have gone to) in `.agentloop/outcomes.jsonl`.
+2. Record how it went as an `Outcome` — `agentloop outcome --last --success` (or
+   `--corrected <agent>`) appends it to `.agentloop/outcomes.jsonl`. **This step
+   is the learning signal.** Nothing writes outcomes automatically; if you skip
+   it, `learn` / `patterns` / `evolve` have an empty log and the router stays
+   static.
 3. `agentloop learn` runs `adapt()`: reinforce signals behind confirmed-correct
    routes, penalize the ones behind wrong routes, reward the correction. The
    registry version bumps.
@@ -110,6 +120,26 @@ agentloops gen-hook --out .claude/hooks
 
 Everything is transparent JSON and pure functions — no opaque model, no training
 job, fully auditable.
+
+### Closing the loop automatically
+
+In a Claude Code workspace, the natural place to record outcomes is a `Stop` (or
+`SubagentStop`) hook that appends an `Outcome` for the session's routed tasks —
+via the `appendOutcome()` API or by shelling out to `agentloop outcome`. Until
+you wire that up, make the one-liner a habit at the end of each dispatched task:
+
+```bash
+agentloop outcome --last --success            # or --corrected <agent>
+```
+
+### Tuning the skip gate
+
+The classifier is dispatch-biased: anything that isn't clearly a short read or
+calculation falls through to **route**. That's right for detached / unattended
+sessions, but in interactive use over-dispatch on simple asks is the more likely
+annoyance. Set `triviality.fallback: "skip"` in the registry to flip the
+unmatched default to inline (strong build/action verbs still route); the
+generated hook honors the same knob.
 
 ### Cold starts: reach for `evolve()`
 
@@ -149,6 +179,19 @@ registry, no clock, no I/O.
 non-trivial prompt gets the routing directive re-injected. See
 [`docs/architecture.md`](docs/architecture.md) for the full picture and the
 project-vs-global / shared-repo guidance.
+
+Two operational notes:
+
+- **Stacking with existing hooks.** The generated hook composes with other
+  `UserPromptSubmit` hooks (context injectors, watchers, …) — each hook's stdout
+  is appended to the prompt context independently. Execution **order between
+  hooks is not guaranteed**, so don't write hooks that depend on the directive
+  already being present; the router hook itself reads only the raw prompt.
+- **Roster names must be real agents.** Each registry `name` is used as the
+  `subagent_type` at dispatch time, so it must match a definition in
+  `.claude/agents/<name>.md`. `agentloop validate` cross-checks the roster
+  against that directory (override with `--agents-dir`) and warns on any agent
+  that has no definition file.
 
 ## FAQ
 

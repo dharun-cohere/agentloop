@@ -31,7 +31,7 @@ export const DEFAULT_TRIVIALITY: TrivialityConfig = {
  *  2. strong build verb       -> route (even mid-sentence)
  *  3. leading read/calc, short-> skip
  *  4. softer action verb      -> route
- *  5. otherwise               -> route
+ *  5. otherwise               -> cfg.fallback (default "route")
  */
 export function classifyMode(
   prompt: string,
@@ -48,7 +48,7 @@ export function classifyMode(
 
   if (new RegExp(cfg.action, "i").test(t)) return "route";
 
-  return "route";
+  return cfg.fallback ?? "route";
 }
 
 /** Escape a literal string for safe inclusion in a regex. */

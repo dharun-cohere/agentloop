@@ -7,6 +7,7 @@
  *
  *   agentloop init                 scaffold agentloop.config.json
  *   agentloop route "<prompt>"     route a prompt, log the decision
+ *   agentloop outcome <id|--last>  record how a routed decision went
  *   agentloop directive            print the re-injected routing directive
  *   agentloop learn                adapt signal weights from logged outcomes
  *   agentloop patterns [--apply]   mine new routing signals from the log
@@ -16,7 +17,7 @@
  *   agentloop stats                summarize the decision log
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildDirective } from "./loop/directive.js";
 import { generateHookScript, generateSettingsSnippet } from "./hook/generate.js";
@@ -32,12 +33,13 @@ import { applyProposals, minePatterns } from "./learning/patterns.js";
 import { evolve } from "./learning/evolve.js";
 import {
   appendDecision,
+  appendOutcome,
   labeledDecisions,
   readDecisions,
   readOutcomes,
   storePaths,
 } from "./learning/store.js";
-import type { AgentType, Registry } from "./types.js";
+import type { AgentType, Outcome, Registry, RouteDecision } from "./types.js";
 
 const DEFAULT_CONFIG = "agentloop.config.json";
 
@@ -47,6 +49,25 @@ function flag(args: string[], name: string): string | undefined {
 }
 function has(args: string[], name: string): boolean {
   return args.includes(name);
+}
+
+/** Flags that consume the next token as their value. */
+const VALUE_FLAGS = new Set([
+  "--config", "--state", "--corrected", "--note", "--rate",
+  "--min-lift", "--min-support", "--epochs", "--out", "--budget", "--agents-dir",
+]);
+
+/** First non-flag token that is not a value of a known flag. */
+function positional(args: string[]): string | undefined {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a.startsWith("--")) {
+      if (VALUE_FLAGS.has(a)) i++; // skip this flag's value
+      continue;
+    }
+    return a;
+  }
+  return undefined;
 }
 
 function loadRegistry(args: string[]): Registry {
@@ -123,7 +144,7 @@ function cmdInit(args: string[]): void {
 }
 
 function cmdRoute(args: string[]): void {
-  const prompt = args.find((a) => !a.startsWith("--"));
+  const prompt = positional(args);
   if (!prompt) {
     console.error('Usage: agentloop route "<prompt>"');
     process.exit(1);
@@ -147,6 +168,67 @@ function cmdRoute(args: string[]): void {
   const top = decision.scores.slice(0, 3).filter((s) => s.score > 0);
   for (const s of top) console.log(`  ${s.agent}  score=${s.score.toFixed(2)}  [${s.matched.join(", ")}]`);
   console.log(`  decision id: ${decision.id}`);
+  console.log(`  label it: agentloop outcome --last --success | --corrected <agent>`);
+}
+
+/**
+ * Close the learning loop: record how a routed decision went. Without
+ * outcomes, learn/patterns/evolve have nothing to learn from.
+ */
+function cmdOutcome(args: string[]): void {
+  const paths = storePaths(flag(args, "--state") ?? ".agentloop");
+  const success = has(args, "--success");
+  const correctedTo = flag(args, "--corrected");
+  if (success === Boolean(correctedTo)) {
+    console.error(
+      "Provide exactly one of --success or --corrected <agent>.\n" +
+        'Usage: agentloop outcome [<decision-id> | --last] (--success | --corrected <agent>) [--note "<text>"]',
+    );
+    process.exit(1);
+  }
+
+  const decisions = readDecisions(paths);
+  const id = positional(args);
+  let decision: RouteDecision | undefined;
+  if (id) {
+    decision = decisions.find((d) => d.id === id);
+    if (!decision) {
+      console.error(`No decision ${id} in ${paths.decisions}.`);
+      process.exit(1);
+    }
+  } else {
+    // --last (or no id): the most recent routed decision.
+    decision = [...decisions].reverse().find((d) => d.mode === "route");
+    if (!decision) {
+      console.error(`No routed decisions in ${paths.decisions} yet. Run \`agentloop route\` first.`);
+      process.exit(1);
+    }
+  }
+
+  // Best-effort: warn when the correction names an agent the registry doesn't know.
+  if (correctedTo) {
+    const cfgPath = flag(args, "--config") ?? DEFAULT_CONFIG;
+    if (existsSync(cfgPath)) {
+      const reg = parseRegistry(readFileSync(cfgPath, "utf8"));
+      if (!reg.agents.some((a) => a.name === correctedTo))
+        console.error(`warning: '${correctedTo}' is not an agent in ${cfgPath}.`);
+    }
+  }
+
+  const note = flag(args, "--note");
+  const outcome: Outcome = {
+    decisionId: decision.id,
+    ts: Date.now(),
+    success,
+    ...(correctedTo ? { correctedTo } : {}),
+    ...(note ? { note } : {}),
+  };
+  appendOutcome(paths, outcome);
+
+  const label = success ? "success" : `corrected -> ${correctedTo}`;
+  const preview = decision.prompt.length > 60 ? decision.prompt.slice(0, 60) + "…" : decision.prompt;
+  console.log(`Recorded ${label} for ${decision.id} ("${preview}")`);
+  console.log("As outcomes accumulate, fold them in with: agentloop evolve");
 }
 
 function cmdDirective(args: string[]): void {
@@ -266,6 +348,28 @@ function cmdGenHook(args: string[]): void {
 function cmdValidate(args: string[]): void {
   const reg = loadRegistry(args);
   const issues = validateRegistry(reg);
+
+  // Cross-check roster names against a Claude Code agents directory: a routed
+  // subagent_type with no .claude/agents/<name>.md definition fails at dispatch
+  // time, so catch the misconfig here instead.
+  const agentsDir = flag(args, "--agents-dir") ?? ".claude/agents";
+  if (existsSync(agentsDir)) {
+    const defined = new Set(
+      readdirSync(agentsDir)
+        .filter((f) => f.endsWith(".md"))
+        .map((f) => f.slice(0, -".md".length)),
+    );
+    for (const a of reg.agents) {
+      if (!defined.has(a.name))
+        issues.push({
+          level: "warning",
+          message: `agent '${a.name}' has no ${agentsDir}/${a.name}.md — subagent_type must match a defined agent`,
+        });
+    }
+  } else if (flag(args, "--agents-dir")) {
+    issues.push({ level: "warning", message: `agents dir not found: ${agentsDir}` });
+  }
+
   if (issues.length === 0) {
     console.log(`Registry v${reg.version} OK — ${reg.agents.length} agents, no issues.`);
     return;
@@ -296,12 +400,14 @@ const HELP = `agentloop — adaptive multi-agent orchestration
 Usage:
   agentloop init [--force]              Scaffold agentloop.config.json
   agentloop route "<prompt>" [--json]   Route a prompt and log the decision
+  agentloop outcome [<id>|--last] (--success | --corrected <agent>)
+                                        Record how a routed decision went (feeds learning)
   agentloop directive [--no-loop]       Print the re-injected routing directive
   agentloop learn [--dry-run] [--rate]  Adapt signal weights from logged outcomes
   agentloop patterns [--apply]          Mine new routing signals from the log
   agentloop evolve [--dry-run]          Capture patterns from usage, then reweight (cold-start friendly)
   agentloop gen-hook [--out <dir>]      Emit a Claude Code dispatch-router.cjs
-  agentloop validate                    Validate the registry
+  agentloop validate [--agents-dir <d>] Validate the registry (+ cross-check .claude/agents)
   agentloop stats                       Summarize the decision log
 
 Common flags: --config <path> (default agentloop.config.json), --state <dir> (default .agentloop)`;
@@ -311,6 +417,7 @@ function main(): void {
   switch (cmd) {
     case "init": return cmdInit(args);
     case "route": return cmdRoute(args);
+    case "outcome": return cmdOutcome(args);
     case "directive": return cmdDirective(args);
     case "learn": return cmdLearn(args);
     case "patterns": return cmdPatterns(args);
