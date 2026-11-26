@@ -24,7 +24,7 @@ ready-to-use Claude Code `dispatch-router.cjs` hook straight from your registry.
 
 **Keywords:** AI agents · agent loop · agentic AI · multi-agent orchestration ·
 LLM agent routing · autonomous agents · agent framework · loop engineering ·
-Claude Code.
+Claude Code. Codex 
 
 ---
 
@@ -139,7 +139,7 @@ calculation falls through to **route**. That's right for detached / unattended
 sessions, but in interactive use over-dispatch on simple asks is the more likely
 annoyance. Set `triviality.fallback: "skip"` in the registry to flip the
 unmatched default to inline (strong build/action verbs still route); the
-generated hook honors the same knob.
+generated hook honors the same knob and it helps overall
 
 ### Cold starts: reach for `evolve()`
 
